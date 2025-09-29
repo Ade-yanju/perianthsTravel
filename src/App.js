@@ -3,9 +3,10 @@ import React, { useMemo, useState } from "react";
 /**
  * PerianthsTravel — Nigeria-based Travel Agency
  * React single file • Inline CSS only (no Tailwind)
- * - Sticky navbar
+ * RESPONSIVE across phones, tablets, laptops, ultra-wide.
+ * - Sticky navbar with mobile menu (hamburger)
  * - Hero with search (from/to/date)
- * - Services (with inline SVG icons)
+ * - Services (inline SVG icons)
  * - Destinations
  * - Packages (₦)
  * - Testimonials
@@ -22,6 +23,7 @@ export default function App() {
   const [contactMsg, setContactMsg] = useState("");
   const [wipOpen, setWipOpen] = useState(false);
   const [wipLabel, setWipLabel] = useState("Website in Progress");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const s = useMemo(() => styles, []);
 
@@ -40,6 +42,11 @@ export default function App() {
   const openWIP = (label) => {
     setWipLabel(label || "Website in Progress");
     setWipOpen(true);
+  };
+
+  // close mobile menu on route hash change clicks
+  const onNavClick = (e) => {
+    if (e?.target?.getAttribute("href")?.startsWith("#")) setMobileOpen(false);
   };
 
   return (
@@ -62,7 +69,17 @@ export default function App() {
               <div aria-hidden style={s.logo} />
               <span>PerianthsTravel</span>
             </a>
-            <div style={s.navLinks} className="nav-links">
+            <button
+              aria-label="Toggle menu"
+              className="hamburger"
+              style={s.hamburger}
+              onClick={() => setMobileOpen((o) => !o)}
+            >
+              <div style={s.hamBar} />
+              <div style={s.hamBar} />
+              <div style={s.hamBar} />
+            </button>
+            <div style={s.navLinks} className="nav-links" onClick={onNavClick}>
               <a href="#services" style={s.navA}>
                 Services
               </a>
@@ -111,6 +128,58 @@ export default function App() {
               </a>
             </div>
           </nav>
+          {/* Mobile drawer */}
+          <div
+            className={`mobile-menu ${mobileOpen ? "open" : ""}`}
+            style={{ ...s.mobileMenu, maxHeight: mobileOpen ? 360 : 0 }}
+            onClick={onNavClick}
+          >
+            <a href="#services" style={s.mobileLink}>
+              Services
+            </a>
+            <a href="#destinations" style={s.mobileLink}>
+              Destinations
+            </a>
+            <a href="#packages" style={s.mobileLink}>
+              Packages
+            </a>
+            <a href="#contact" style={s.mobileLink}>
+              Contact
+            </a>
+            <a
+              href="#soon"
+              style={s.mobileLink}
+              onClick={(e) => {
+                e.preventDefault();
+                openWIP("Blog — Website in Progress");
+              }}
+            >
+              Blog (WIP)
+            </a>
+            <a
+              href="#soon"
+              style={s.mobileLink}
+              onClick={(e) => {
+                e.preventDefault();
+                openWIP("Careers — Website in Progress");
+              }}
+            >
+              Careers (WIP)
+            </a>
+            <a
+              href="#soon"
+              style={s.mobileLink}
+              onClick={(e) => {
+                e.preventDefault();
+                openWIP("Partners — Website in Progress");
+              }}
+            >
+              Partners (WIP)
+            </a>
+            <a href="#book" style={{ ...s.mobileLink, ...s.mobileCTA }}>
+              Book a Trip
+            </a>
+          </div>
         </div>
       </header>
 
@@ -129,7 +198,7 @@ export default function App() {
                 choose the vibe; we deliver the itinerary, deals, and on‑trip
                 concierge.
               </p>
-              <div style={s.rowGap}>
+              <div style={s.rowGap} className="cta-row">
                 <a href="#packages" style={s.btn}>
                   Explore Packages
                 </a>
@@ -280,15 +349,15 @@ export default function App() {
         <div style={s.testi} className="grid-3">
           <Quote
             text="Flawless visa process and the exact kind of hotel we wanted. Will book again."
-            who="Ada & Tayo — Santorini"
+            who="Ada & Tayo, Santorini"
           />
           <Quote
             text="They found cheaper flights than search engines, plus airport pickup was smooth."
-            who="Kene — Dubai"
+            who="Kene, Dubai"
           />
           <Quote
             text="Our Zanzibar honeymoon was perfectly curated. Zero stress."
-            who="Damilola — Honeymoon"
+            who="Damilola, Honeymoon"
           />
         </div>
       </Section>
@@ -352,7 +421,7 @@ export default function App() {
               <p style={{ ...s.sub, margin: "0 0 14px" }}>
                 Lekki Phase 1, Lagos • Mon–Sat 9am–6pm
               </p>
-              <p style={{ margin: "0 0 6px" }}>
+              {/* <p style={{ margin: "0 0 6px" }}>
                 WhatsApp:{" "}
                 <a
                   href="https://wa.me/2348012345678"
@@ -362,19 +431,19 @@ export default function App() {
                 >
                   +234 80 1234 5678
                 </a>
-              </p>
+              </p> */}
               <p style={{ margin: "0 0 6px" }}>
                 Email:{" "}
-                <a href="mailto:hello@perianthstravel.com" style={s.link}>
-                  hello@perianthstravel.com
+                <a href="mailto:info@perianthstravel.com" style={s.link}>
+                  info@perianthstravel.com
                 </a>
               </p>
-              <p style={{ margin: 0 }}>
+              {/* <p style={{ margin: 0 }}>
                 Instagram:{" "}
                 <a href="#" style={s.link}>
                   @perianthstravel
                 </a>
-              </p>
+              </p> */}
             </div>
             <div
               style={{
@@ -473,6 +542,7 @@ const styles = {
     alignItems: "center",
     justifyContent: "space-between",
     padding: "14px 0",
+    gap: 10,
   },
   brand: {
     display: "flex",
@@ -500,6 +570,20 @@ const styles = {
     fontWeight: 700,
     boxShadow: "0 10px 25px rgba(0,0,0,.35), 0 2px 10px rgba(20,184,166,.25)",
     textDecoration: "none",
+  },
+  hamburger: {
+    display: "none",
+    background: "transparent",
+    border: "none",
+    padding: 6,
+    marginLeft: "auto",
+  },
+  hamBar: {
+    width: 22,
+    height: 2,
+    background: "#e5eef9",
+    margin: "4px 0",
+    borderRadius: 2,
   },
 
   heroWrap: { position: "relative", isolation: "isolate" },
@@ -530,18 +614,22 @@ const styles = {
     fontSize: 12,
   },
   h1: {
-    fontSize: "clamp(32px,5vw,56px)",
-    lineHeight: 1.05,
+    fontSize: "clamp(28px,6vw,56px)",
+    lineHeight: 1.1,
     margin: "0.45em 0 0.25em",
     fontWeight: 800,
   },
-  lead: { fontSize: 18, lineHeight: 1.7, color: "#94a3b8" },
-  rowGap: { display: "flex", gap: 14, marginTop: 26 },
+  lead: {
+    fontSize: "clamp(14px,2.8vw,18px)",
+    lineHeight: 1.7,
+    color: "#94a3b8",
+  },
+  rowGap: { display: "flex", gap: 14, marginTop: 26, flexWrap: "wrap" },
   btn: {
     display: "inline-flex",
     alignItems: "center",
     gap: 10,
-    padding: "14px 18px",
+    padding: "12px 16px",
     borderRadius: 14,
     fontWeight: 700,
     border: "1px solid rgba(255,255,255,.08)",
@@ -562,8 +650,8 @@ const styles = {
     gap: 10,
   },
 
-  section: { padding: "72px 0", borderTop: "1px solid rgba(255,255,255,.06)" },
-  h2: { fontSize: "clamp(24px,3vw,36px)", margin: "0 0 18px", fontWeight: 800 },
+  section: { padding: "64px 0", borderTop: "1px solid rgba(255,255,255,.06)" },
+  h2: { fontSize: "clamp(20px,4vw,36px)", margin: "0 0 14px", fontWeight: 800 },
   sub: { color: "#94a3b8" },
   cards: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 18 },
   cardWrap: {
@@ -605,7 +693,7 @@ const styles = {
   contactGrid: { display: "grid", gridTemplateColumns: "1.1fr .9fr", gap: 24 },
 
   footer: {
-    padding: "36px 0",
+    padding: "28px 0",
     borderTop: "1px solid rgba(255,255,255,.06)",
     color: "#94a3b8",
   },
@@ -625,6 +713,27 @@ const styles = {
     border: "1px solid rgba(255,255,255,.08)",
     color: "#cdeaf5",
     textDecoration: "none",
+  },
+
+  // Mobile drawer styles
+  mobileMenu: {
+    overflow: "hidden",
+    transition: "max-height .35s ease",
+    borderTop: "1px solid rgba(255,255,255,.06)",
+  },
+  mobileLink: {
+    display: "block",
+    padding: "12px 2px",
+    color: "#e5eef9",
+    textDecoration: "none",
+    opacity: 0.95,
+  },
+  mobileCTA: {
+    marginTop: 6,
+    background: "linear-gradient(135deg,#2dd4bf,#7dd3fc)",
+    color: "#06221f",
+    textAlign: "center",
+    borderRadius: 12,
   },
 };
 
@@ -658,7 +767,7 @@ const Input = (props) => (
     {...props}
     style={{
       width: "100%",
-      padding: "14px 12px",
+      padding: "12px 12px",
       background: "#0b1222",
       border: "1px solid rgba(255,255,255,.08)",
       borderRadius: 12,
@@ -673,7 +782,7 @@ const Textarea = (props) => (
     style={{
       minHeight: 120,
       width: "100%",
-      padding: "14px 12px",
+      padding: "12px 12px",
       background: "#0b1222",
       border: "1px solid rgba(255,255,255,.08)",
       borderRadius: 12,
@@ -686,7 +795,7 @@ const Button = ({ children, style, ...rest }) => (
   <button
     {...rest}
     style={{
-      padding: "14px 18px",
+      padding: "12px 16px",
       borderRadius: 14,
       fontWeight: 700,
       border: "none",
@@ -706,7 +815,12 @@ const Card = ({ img, tag, title, desc }) => (
       <img
         src={img}
         alt=""
-        style={{ height: 180, width: "100%", objectFit: "cover" }}
+        className="card-img"
+        style={{
+          height: "clamp(140px,24vw,180px)",
+          width: "100%",
+          objectFit: "cover",
+        }}
       />
     )}
     <div style={styles.cardPad}>
@@ -734,7 +848,12 @@ const CardSimple = ({ img, title, desc, pill }) => (
     <img
       src={img}
       alt=""
-      style={{ height: 180, width: "100%", objectFit: "cover" }}
+      className="card-img"
+      style={{
+        height: "clamp(140px,24vw,180px)",
+        width: "100%",
+        objectFit: "cover",
+      }}
     />
     <div style={styles.cardPad}>
       <h3 style={{ fontSize: 18, fontWeight: 700 }}>{title}</h3>
@@ -751,7 +870,12 @@ const PackageCard = ({ img, title, desc, price }) => (
     <img
       src={img}
       alt=""
-      style={{ height: 180, width: "100%", objectFit: "cover" }}
+      className="card-img"
+      style={{
+        height: "clamp(140px,24vw,180px)",
+        width: "100%",
+        objectFit: "cover",
+      }}
     />
     <div style={styles.cardPad}>
       <h3 style={{ fontSize: 18, fontWeight: 700 }}>{title}</h3>
@@ -823,9 +947,7 @@ function IconFlight() {
       strokeLinejoin="round"
       style={{ marginRight: 6 }}
     >
-      <path d="M10.18 9" />
-      <path d="M10.18 9l-6.18 6.18" />
-      <path d="M2.5 19.5l6-6L21 3l-3-3L9.5 10.5l-6 6  -1 3 3 -1z" />
+      <path d="M2.5 19.5l6-6L21 3l-3-3L9.5 10.5l-6 6-1 3 3-1z" />
     </svg>
   );
 }
@@ -930,17 +1052,25 @@ function toast(text) {
 }
 
 const keyframesCSS = `
-/* responsive helpers for small screens */
+/* Layout breakpoints */
+@media (max-width: 1200px){
+  .grid-3{grid-template-columns: 1fr 1fr !important}
+}
 @media (max-width: 980px){
   .hero-grid{grid-template-columns: 1fr !important; gap:20px !important; padding:56px 0 24px !important}
   .search-grid{grid-template-columns: 1fr 1fr !important}
   .grid-3{grid-template-columns: 1fr 1fr !important}
   .grid-2{grid-template-columns: 1fr !important}
+  .nav-links{display:none !important}
+  .hamburger{display:block !important}
 }
 @media (max-width: 640px){
   .search-grid{grid-template-columns: 1fr !important}
   .grid-3{grid-template-columns: 1fr !important}
+  .cta-row a{width:100% !important; text-align:center}
 }
+/* Mobile menu animation handled via inline max-height transition */
+
 /* animated progress */
 @keyframes wipMove{ 0%{transform:translateX(-60%)} 100%{transform:translateX(160%)} }
 @keyframes shimmer{ 0%{background-position: 0% 0%} 100%{background-position: 200% 0%} }
